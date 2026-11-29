@@ -50,7 +50,7 @@ export function drawText(
       : e.type === "pcb_silkscreen_text"
         ? e.layer === "bottom"
         : (e.is_mirrored ?? e.layer === "bottom")
-  const rotation = isNote || isFabrication ? 0 : (e.ccw_rotation ?? 0)
+  const rotation = isNote ? 0 : (e.ccw_rotation ?? 0)
   const sign = yAxis === "up" ? -1 : 1
   const alignment = e.anchor_alignment ?? "center"
   const ascender = alphabetAscenderRatio
