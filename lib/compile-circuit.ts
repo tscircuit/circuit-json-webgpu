@@ -18,6 +18,7 @@ import {
   POUR_COVERED_TRACE_CATEGORY,
   rectangle,
   rotate,
+  slotPathPolygons,
 } from "./geometry"
 import type {
   CircuitJson,
@@ -203,8 +204,21 @@ export function compileCircuitJsonWithCopperPourCache({
         for (const side of ["top", "bottom"])
           get(`soldermask_${side}`, index).polygon(rings)
       } else if (type === "pcb_cutout") {
-        cutouts.push({ rings: shape(e), index })
-        get("edge_cuts", index).path(shape(e)[0], 0.05, true)
+        const cutoutPolygons =
+          e.shape === "path"
+            ? slotPathPolygons({
+                route: e.route,
+                slotWidth: e.slot_width,
+                slotLength: e.slot_length,
+                spaceBetweenSlots: e.space_between_slots,
+                slotCornerRadius: e.slot_corner_radius,
+              })
+            : [shape(e)]
+        for (const rings of cutoutPolygons) {
+          cutouts.push({ rings, index })
+          for (const ring of rings)
+            get("edge_cuts", index).path(ring, 0.05, true)
+        }
       } else if (input.type === "pcb_soldermask_opening") {
         get(`soldermask_${input.layer}`, index, true).polygon(shape(input))
       } else if (type === "pcb_smtpad") {
