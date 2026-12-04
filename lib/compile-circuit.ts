@@ -207,6 +207,24 @@ export function compileCircuitJsonWithCopperPourCache({
         get("edge_cuts", index).path(shape(e)[0], 0.05, true)
       } else if (input.type === "pcb_soldermask_opening") {
         get(`soldermask_${input.layer}`, index, true).polygon(shape(input))
+      } else if (input.type === "pcb_solder_paste") {
+        // Apertures are board-world mm (+X right, +Y up); radius is a length.
+        // Keep paste separate from copper and soldermask so visibility is retained.
+        const rings =
+          input.shape === "polygon"
+            ? [input.points, ...(input.holes ?? [])]
+            : input.shape === "pill" || input.shape === "rotated_pill"
+              ? [
+                  rectangle(
+                    center(input),
+                    input.width,
+                    input.height,
+                    input.radius,
+                    input.shape === "rotated_pill" ? input.ccw_rotation : 0,
+                  ),
+                ]
+              : shape(input)
+        get(`${input.layer}_paste`, index).polygon(rings)
       } else if (type === "pcb_smtpad") {
         get(e.layer, index).polygon(shape(e))
         if (!e.is_covered_with_solder_mask)
@@ -408,7 +426,6 @@ export function compileCircuitJsonWithCopperPourCache({
           "pcb_port",
           "pcb_group",
           "pcb_stackup",
-          "pcb_solder_paste",
           "pcb_debug_object",
           "pcb_trace_hint",
           "pcb_differential_pair_phase_skew",

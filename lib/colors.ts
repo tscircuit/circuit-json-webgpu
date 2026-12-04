@@ -19,6 +19,8 @@ export const DEFAULT_LAYER_COLORS: Record<string, Color> = {
   inner7: rgb(232, 178, 167),
   inner8: rgb(242, 237, 161),
   drill: rgb(255, 38, 226),
+  top_paste: rgb(105, 105, 105),
+  bottom_paste: rgb(105, 105, 105),
   top_silkscreen: rgb(242, 237, 161),
   bottom_silkscreen: rgb(242, 237, 161),
   soldermask_top: rgb(12, 55, 33),
