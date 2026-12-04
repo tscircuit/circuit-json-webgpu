@@ -20,7 +20,7 @@
     "build": "tsup lib/index.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "test": "bun test ./tests --path-ignore-patterns '**/{upstream,actual}/**'",
-    "test:visual": "bun tests/visual.ts && bun test ./tests/classic-f1-j6-ground.browser.ts ./tests/phase-skew/*.browser.ts",
+    "test:visual": "bun tests/visual.ts && bun test ./tests/classic-f1-j6-ground.browser.ts ./tests/phase-skew/*.browser.ts ./tests/solder-paste.browser.ts",
     "snapshots:update": "UPDATE_SNAPSHOTS=1 bun run test:visual",
     "dev": "vite --host 127.0.0.1",
     "format": "biome format lib site scripts tests tsup.config.ts --write",
@@ -50,7 +50,7 @@
     "@types/earcut": "^3.0.0",
     "@types/pngjs": "^6.0.5",
     "@webgpu/types": "^0.1.64",
-    "circuit-json": "0.0.562",
+    "circuit-json": "0.0.565",
     "pixelmatch": "^7.1.0",
     "playwright": "1.63.0",
     "pngjs": "^7.0.0",
@@ -73,7 +73,8 @@
     "@types/react": "19.1.12",
     "react": "19.1.0",
     "tscircuit": "0.0.3295",
-    "@tscircuit/circuit-json-util-reference": "npm:@tscircuit/circuit-json-util@0.0.99"
+    "@tscircuit/circuit-json-util-reference": "npm:@tscircuit/circuit-json-util@0.0.99",
+    "circuit-to-svg-rounded-paste": "npm:circuit-to-svg@0.0.475"
   },
   "overrides": {
     "sharp": "^0.34.3"
