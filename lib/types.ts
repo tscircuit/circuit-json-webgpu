@@ -21,6 +21,7 @@ export type RenderOptions = {
   /** Board substrate is hidden by default; outlines remain visible. */
   showBoardMaterial?: boolean
   showSolderMask?: boolean
+  showSolderPaste?: boolean
   showSilkscreen?: boolean
   showFabricationNotes?: boolean
   showPcbNotes?: boolean

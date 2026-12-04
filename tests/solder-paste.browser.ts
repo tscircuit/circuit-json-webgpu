@@ -54,7 +54,7 @@ beforeAll(async () => {
         layers: ["top_paste", "bottom_paste"],
         showSolderPaste: true,
       }
-      drawer.drawElements(elements, options)
+      drawer.drawElements(elements, { ...options, showSolderPaste: undefined })
       const initialUploads = drawer.stats.geometryUploads
       const frames: Record<string, string> = {}
       const capture = async (name: string, options: RenderOptions) => {
@@ -62,7 +62,8 @@ beforeAll(async () => {
         await drawer.flush()
         frames[name] = canvas.toDataURL("image/png").split(",")[1]
       }
-      await capture("top", {})
+      await capture("default", {})
+      await capture("top", options)
       await capture("bottom", { selectedLayer: "bottom" })
       const hidden = { showSolderPaste: false, selectedLayer: "bottom" }
       await capture("hidden", hidden)
@@ -72,9 +73,38 @@ beforeAll(async () => {
         layers: undefined,
         xRayElementIds: ["rounded-top"],
       })
+      const visibilityUploads = drawer.stats.geometryUploads - initialUploads
+      drawer.setCircuitJson([
+        {
+          type: "pcb_board",
+          pcb_board_id: "board",
+          center: { x: 0, y: 0 },
+          width: 12,
+          height: 4,
+          num_layers: 2,
+          thickness: 1.6,
+          material: "fr4",
+        },
+        {
+          type: "pcb_smtpad",
+          pcb_smtpad_id: "copper",
+          shape: "rect",
+          layer: "top",
+          x: -3,
+          y: 0,
+          width: 4,
+          height: 2,
+          is_covered_with_solder_mask: true,
+        },
+        ...elements,
+      ])
+      await capture("overlay", {
+        showSolderMask: true,
+        xRayElementIds: [],
+      })
       return {
         frames,
-        uploads: drawer.stats.geometryUploads - initialUploads,
+        uploads: visibilityUploads,
         diagnostics: drawer.diagnostics,
       }
     },
@@ -110,19 +140,18 @@ afterAll(async () => {
   await server?.close()
 })
 
-test.failing(
-  "WebGPU shows rounded paste on either side and keeps zero-radius corners square",
-  () => {
-    expect(diagnostics).toEqual([])
-    for (const side of ["top", "bottom"]) {
-      expect(pixel(frames[side], 180, 120)).toEqual([105, 105, 105, 255])
-      expect(pixel(frames[side], 540, 120)).toEqual([105, 105, 105, 255])
-      expect(pixel(frames[side], 481, 76)).toEqual([105, 105, 105, 255])
-    }
-    expect(pixel(frames.top, 121, 76)).toEqual([0, 0, 0, 255])
-    for (const name of ["hidden", "filtered", "xray"]) {
-      expect(pixel(frames[name], 180, 120)).toEqual([0, 0, 0, 255])
-    }
-    expect(uploads).toBe(0)
-  },
-)
+test("WebGPU shows rounded paste on either side and keeps zero-radius corners square", () => {
+  expect(diagnostics).toEqual([])
+  for (const side of ["top", "bottom"]) {
+    expect(pixel(frames[side], 180, 120)).toEqual([105, 105, 105, 255])
+    expect(pixel(frames[side], 540, 120)).toEqual([105, 105, 105, 255])
+    expect(pixel(frames[side], 481, 76)).toEqual([105, 105, 105, 255])
+  }
+  expect(pixel(frames.top, 121, 76)).toEqual([0, 0, 0, 255])
+  for (const name of ["default", "hidden", "filtered", "xray"]) {
+    expect(pixel(frames[name], 180, 120)).toEqual([0, 0, 0, 255])
+  }
+  expect(pixel(frames.overlay, 180, 120)).toEqual([105, 105, 105, 255])
+  expect(pixel(frames.overlay, 260, 120)).toEqual([12, 55, 33, 255])
+  expect(uploads).toBe(0)
+})

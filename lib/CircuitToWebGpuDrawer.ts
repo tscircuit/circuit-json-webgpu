@@ -400,6 +400,7 @@ export class CircuitToWebGpuDrawer {
         if (filter && !this.matchesLayerFilter(l.name, filter)) return false
         if (xRayActive && !this.isCopper(l.name)) return false
         if (l.name === "board" && !o.showBoardMaterial) return false
+        if (l.name.endsWith("_paste") && !o.showSolderPaste) return false
         if (
           l.name.startsWith("soldermask_") &&
           (!o.showSolderMask || l.name !== `soldermask_${selected}`)
@@ -578,6 +579,8 @@ export class CircuitToWebGpuDrawer {
           : layer === "bottom"
             ? 30
             : 40
+    if (layer.endsWith("_paste"))
+      return layer.startsWith(`${selected}_`) ? 115 : base + 1
     if (layer.includes("soldermask")) return 110
     if (layer.startsWith(`${selected}_`)) return 120
     return base
