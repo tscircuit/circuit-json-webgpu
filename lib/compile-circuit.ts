@@ -208,8 +208,6 @@ export function compileCircuitJsonWithCopperPourCache({
       } else if (input.type === "pcb_soldermask_opening") {
         get(`soldermask_${input.layer}`, index, true).polygon(shape(input))
       } else if (input.type === "pcb_solder_paste") {
-        // Apertures are board-world mm (+X right, +Y up); radius is a length.
-        // Keep paste separate from copper and soldermask so visibility is retained.
         const rings =
           input.shape === "polygon"
             ? [input.points, ...(input.holes ?? [])]
