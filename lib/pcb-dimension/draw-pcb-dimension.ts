@@ -16,28 +16,33 @@ export function drawPcbDimension({
   pcbDimension: PcbDimension
   textYAxis?: DrawerOptions["textYAxis"]
 }): void {
+  const previousColor = mesh.color
   if (pcbDimension.color) mesh.color = parseColor(pcbDimension.color)
 
-  const { arrowPolygons, dimensionLine, extensionLines, label } =
-    getPcbDimensionGeometry({ pcbDimension })
+  try {
+    const { arrowPolygons, dimensionLine, extensionLines, label } =
+      getPcbDimensionGeometry({ pcbDimension })
 
-  for (const arrowPolygon of arrowPolygons) mesh.polygon([arrowPolygon])
-  mesh.line(dimensionLine.start, dimensionLine.end, dimensionLine.width)
-  for (const extensionLine of extensionLines) {
-    mesh.line(extensionLine.start, extensionLine.end, dimensionLine.width)
+    for (const arrowPolygon of arrowPolygons) mesh.polygon([arrowPolygon])
+    mesh.line(dimensionLine.start, dimensionLine.end, dimensionLine.width)
+    for (const extensionLine of extensionLines) {
+      mesh.line(extensionLine.start, extensionLine.end, dimensionLine.width)
+    }
+
+    if (!label) return
+    drawText(
+      mesh,
+      {
+        anchor_alignment: "center",
+        anchor_position: label.anchorPosition,
+        ccw_rotation: label.ccwRotationDegrees,
+        font_size: label.fontSize,
+        text: label.text,
+        type: "pcb_dimension_text",
+      },
+      textYAxis,
+    )
+  } finally {
+    mesh.color = previousColor
   }
-
-  if (!label) return
-  drawText(
-    mesh,
-    {
-      anchor_alignment: "center",
-      anchor_position: label.anchorPosition,
-      ccw_rotation: label.ccwRotationDegrees,
-      font_size: label.fontSize,
-      text: label.text,
-      type: "pcb_dimension_text",
-    },
-    textYAxis,
-  )
 }

@@ -150,7 +150,12 @@ function getLabelCcwRotationDegrees({
 
   // drawText creates y-up geometry that the camera maps to screen space. Adding
   // the requested CCW rotation here matches circuit-to-canvas after that flip.
-  return dimensionCcwRotationDegrees + (requestedCcwRotationDegrees ?? 0)
+  const finiteRequestedRotation =
+    requestedCcwRotationDegrees !== undefined &&
+    Number.isFinite(requestedCcwRotationDegrees)
+      ? requestedCcwRotationDegrees
+      : 0
+  return dimensionCcwRotationDegrees + finiteRequestedRotation
 }
 
 function getRotatedTextClearance({

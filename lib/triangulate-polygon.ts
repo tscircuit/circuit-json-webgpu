@@ -11,7 +11,10 @@ export function flattenPolygon(rings: Point[][]) {
   const points: number[] = []
   const holes: number[] = []
   for (const [index, ring] of rings.entries()) {
-    if (index > 0) holes.push(points.length / 2)
+    if (index > 0) {
+      if (ring.length < 3) continue
+      holes.push(points.length / 2)
+    }
     for (const point of ring) {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
         throw new Error("Non-finite polygon vertex")
